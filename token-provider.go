@@ -2,7 +2,7 @@ package vipps
 
 import "context"
 
-type AccessToken interface {
+type TokenProvider interface {
 	Get(ctx context.Context) (Token, error)
 }
 

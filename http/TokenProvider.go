@@ -17,7 +17,7 @@ type TokenProvider struct {
 	url     string
 }
 
-func NewDefaultAccessToken() vipps.AccessToken {
+func NewDefaultAccessToken() vipps.TokenProvider {
 	headers, err := vipps.HeadersFromEnv()
 	if err != nil {
 		log.Fatal(err)
@@ -29,7 +29,7 @@ func NewDefaultAccessToken() vipps.AccessToken {
 	return NewAccessToken(nil, headers, url)
 }
 
-func NewAccessToken(client *http.Client, headers vipps.Headers, url string) vipps.AccessToken {
+func NewAccessToken(client *http.Client, headers vipps.Headers, url string) vipps.TokenProvider {
 	if client == nil {
 		client = http.DefaultClient
 	}
@@ -77,4 +77,16 @@ func (h *TokenProvider) Get(ctx context.Context) (vipps.Token, error) {
 	}
 
 	return token, nil
+}
+
+func FillHeaders(ctx context.Context, tokenProvider TokenProvider) error {
+	token, err := tokenProvider.Get(ctx)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", token.AccessToken))
+	req.Header.Set(HeaderClientID, tokenProvider.headers.ClientId)
+	req.Header.Set(HeaderSubscriptionKey, tokenProvider.headers.SubscriptionKey)
+	req.Header.Set(HeaderMerchantSerialNumber, tokenProvider.headers.MerchantSerialNumber)
+
 }
