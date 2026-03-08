@@ -1,0 +1,5 @@
+# JetBrains (IntelliJ IDEA/GoLand) files
+.idea/
+*.iml
+*.iws
+out/
